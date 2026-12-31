@@ -1464,3 +1464,35 @@ tbody tr:last-child td {
 .report-page-overlay .close-btn {
   display: none;
 }
+
+/* Center the Report Bug page */
+.report-page-overlay {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 30px 20px;
+  box-sizing: border-box;
+}
+
+.report-page-overlay .bug-modal {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* Center the Report Bug page */
+.report-page-overlay {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 30px 20px;
+  box-sizing: border-box;
+}
+
+.report-page-overlay .bug-modal {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+}
