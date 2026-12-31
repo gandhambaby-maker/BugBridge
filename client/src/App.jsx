@@ -7,7 +7,10 @@
   Rocket,
   ClipboardList,
   Lightbulb,
-  Search
+  Search,
+  BarChart3,
+  User,
+  PlusCircle
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import "./App.css";
@@ -42,7 +45,7 @@ function App({ token, user, onLogout }) {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [severityFilter, setSeverityFilter] = useState("All");
-  const [activePage, setActivePage] = useState("All");
+  const [activePage, setActivePage] = useState("Dashboard");
 
   useEffect(() => {
     fetchBugs();
@@ -345,41 +348,33 @@ function App({ token, user, onLogout }) {
 
         <p className="sidebar-heading">WORKSPACE</p>
 
-        <button
-          className={`nav-item ${activePage === "All" ? "active" : ""}`}
-          onClick={() => {
-            setActivePage("All");
-            setStatusFilter("All");
-          }}
-        >
-          <span className="nav-icon">#</span>
-          Dashboard
-        </button>
-
-        <button
-          className={`nav-item ${activePage === "Open" ? "active" : ""}`}
-          onClick={() => {
-            setActivePage("Open");
-            setStatusFilter("All");
-          }}
-        >
-          <span className="nav-icon">O</span>
-          Open Bugs
-          <span className="nav-count">{openBugs}</span>
-        </button>
-
-        <button
-          className={`nav-item ${activePage === "Resolved" ? "active" : ""}`}
-          onClick={() => {
-            setActivePage("Resolved");
-            setStatusFilter("All");
-          }}
-        >
-          <span className="nav-icon resolved-nav-icon"><CircleCheck size={22} /></span>
-          Resolved Bugs
-          <span className="nav-count">{resolvedBugs}</span>
-        </button>
-
+        {[
+          ["Dashboard", "Dashboard", LayoutDashboard],
+          ["All", "All Bugs", ClipboardList],
+          ["Open", "Open Bugs", CircleAlert],
+          ["Resolved", "Resolved Bugs", CircleCheck],
+          ["Analytics", "Analytics", BarChart3],
+          ["Report", "Report Bug", PlusCircle],
+          ["Profile", "Profile", User]
+        ].map(([page, label, Icon]) => (
+          <button
+            key={page}
+            type="button"
+            className={`nav-item ${activePage === page ? "active" : ""}`}
+            onClick={() => {
+              resetForm();
+              setActivePage(page);
+              setSearch("");
+              setStatusFilter("All");
+              setSeverityFilter("All");
+            }}
+          >
+            <span className="nav-icon"><Icon size={20} /></span>
+            {label}
+            {page === "Open" && <span className="nav-count">{openBugs}</span>}
+            {page === "Resolved" && <span className="nav-count">{resolvedBugs}</span>}
+          </button>
+        ))}
         <div className="sidebar-promo">
           <div className="promo-icon"><Rocket size={24} /></div>
           <h3>Build Better</h3>
@@ -412,7 +407,7 @@ function App({ token, user, onLogout }) {
       <main className="main-content">
         <header className="topbar">
           <div>
-            <h2>Dashboard</h2>
+            <h2>{{Dashboard:"Dashboard",All:"All Bugs",Open:"Open Bugs",Resolved:"Resolved Bugs",Analytics:"Analytics",Report:"Report Bug",Profile:"Profile"}[activePage]}</h2>
             <p>Smart Software Bug Tracking System</p>
           </div>
 
@@ -427,8 +422,27 @@ function App({ token, user, onLogout }) {
           </div>
         </header>
 
+        {activePage === "Profile" && (
+          <section className="profile-page">
+            <h2>My Profile</h2>
+            <p>Account information</p>
+
+            <div className="profile-details">
+              <div className="profile-icon">
+                {user?.name?.charAt(0).toUpperCase() || "U"}
+              </div>
+
+              <h3>{user?.name || "User"}</h3>
+              <p>{user?.email || "No email available"}</p>
+
+              <button className="logout-button" onClick={onLogout}>
+                Logout
+              </button>
+            </div>
+          </section>
+        )}
         {/* DASHBOARD TITLE */}
-        <div className="page-heading">
+        <div className="page-heading" style={{display: activePage === "Dashboard" ? undefined : "none"}}>
 
           <div>
             <h2>Welcome back! {"\uD83D\uDC4B"}</h2>
@@ -448,7 +462,7 @@ function App({ token, user, onLogout }) {
         </div>
 
         {/* STATISTICS */}
-        <section className="stats">
+        <section className="stats" style={{display: activePage === "Dashboard" ? undefined : "none"}}>
 
           <div className="stat-card total-card">
             <div className="stat-top">
@@ -505,14 +519,14 @@ function App({ token, user, onLogout }) {
         </section>
 
         {/* ANALYTICS */}
-        <div className="section-title">
+        <div className="section-title" style={{display: activePage === "Analytics" ? undefined : "none"}}>
           <div>
             <h2>Analytics Overview</h2>
             <p>Understand your bug reports at a glance.</p>
           </div>
         </div>
 
-        <section className="analytics-grid">
+        <section className="analytics-grid" style={{display: activePage === "Analytics" ? undefined : "none"}}>
 
           {/* STATUS CHART */}
           <div className="chart-card">
@@ -700,7 +714,7 @@ function App({ token, user, onLogout }) {
         </section>
 
         {/* LOWER SECTION */}
-        <section className="lower-grid">
+        <section className="lower-grid" style={{display: activePage === "Dashboard" ? undefined : "none"}}>
 
           {/* RECENT ACTIVITY */}
           <div className="activity-card">
@@ -819,12 +833,12 @@ function App({ token, user, onLogout }) {
         </section>
 
         {/* REPORTED BUGS */}
-        <section className="bug-section">
+        <section className="bug-section" style={{display: ["All","Open","Resolved"].includes(activePage) ? undefined : "none"}}>
 
           <div className="section-heading">
 
             <div>
-              <h2>Reported Bugs</h2>
+              <h2>{activePage === "Open" ? "Open Bugs" : activePage === "Resolved" ? "Resolved Bugs" : "Reported Bugs"}</h2>
               <p>View, organize and manage all reported issues.</p>
             </div>
 
@@ -982,9 +996,9 @@ function App({ token, user, onLogout }) {
       </main>
 
       {/* ADD / EDIT MODAL */}
-      {showForm && (
+      {(showForm || activePage === "Report") && (
         <div
-          className="modal-overlay"
+          className={activePage === "Report" && !showForm ? "report-page-overlay" : "modal-overlay"}
           onClick={(event) => {
             if (event.target === event.currentTarget) resetForm();
           }}
@@ -1007,7 +1021,7 @@ function App({ token, user, onLogout }) {
                 className="close-btn"
                 onClick={resetForm}
               >
-                Ã—
+                &times;
               </button>
 
             </div>
@@ -1072,6 +1086,13 @@ function App({ token, user, onLogout }) {
 }
 
 export default App;
+
+
+
+
+
+
+
 
 
 

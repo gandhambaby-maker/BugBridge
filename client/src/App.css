@@ -1404,3 +1404,63 @@ tbody tr:last-child td {
 .nav-item.active .resolved-nav-icon {
   color: #bbf7d0;
 }
+
+/* Separate sidebar pages */
+.bugbridge-hidden {
+    display: none !important;
+}
+
+.bugbridge-extra-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.bugbridge-extra-nav button {
+    cursor: pointer;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+}
+
+.bugbridge-extra-nav button:hover,
+.bugbridge-extra-nav button.active {
+    background: #243b55;
+    color: white;
+}
+
+/* Dedicated pages */
+.profile-page {
+  background: white;
+  padding: 30px;
+  border-radius: 16px;
+  margin-top: 24px;
+}
+
+.profile-details {
+  margin-top: 25px;
+  padding: 25px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.report-page-overlay {
+  margin-top: 25px;
+}
+
+.report-page-overlay .bug-modal {
+  position: relative;
+  max-width: 650px;
+  width: 100%;
+  background: white;
+  padding: 30px;
+  border-radius: 16px;
+}
+
+.report-page-overlay .close-btn {
+  display: none;
+}
